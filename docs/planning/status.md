@@ -1,8 +1,8 @@
-# Project status — 2026-10-25
+# Project status — 2026-10-26
 
 Replaces `roadmap-task-clusters-0920.md` (kept for history). The live roadmap in the app is the source of truth; this file is the plan and the open questions around it.
 
-## Done (approved) since moving to Claude Code — Oct 4–13
+## Done (approved) since moving to Claude Code — Oct 4–26
 
 | Item | What |
 |---|---|
@@ -15,6 +15,8 @@ Replaces `roadmap-task-clusters-0920.md` (kept for history). The live roadmap in
 | 30 | Vehicle filter on Pending Work (approved 10/12) |
 | 31 | Dashboard (approved 10/13): needs-attention strip, one Vehicles table with mileage, tabbed Work panel, ~60/40 on wide screens |
 | 32 | Manage workflow (approved 10/13): shared sources (many:many), split / merge, "waiting on", due dates, per-line inspection repairs, work sessions with close-out (outcomes + new findings), Plan board `/plan` (people × weeks, drag, date button) |
+| 29 | AI Expert Mechanic (approved 10/26): chat with save cards and spec trust, AI usage page; job guides with check-off mode and the Guides menu; voice mode (OpenAI listening, Google Chirp 3 HD speaking), guide player, voices by country and gender, spoken units + pronunciation dictionary; manuals via the Files API, 1-hour prompt cache, Continue button. Plans: `docs/planning/item-29-phase-1b.md`. The dev advisor is 29.1 |
+| 9.7 | Reference library (approved 10/26): Documents tab on each vehicle, Documents page filters, manuals that also cover other vehicles or are General, visible to the mechanic (`document_vehicles`) |
 
 ## Rollout
 
@@ -25,7 +27,6 @@ Replaces `roadmap-task-clusters-0920.md` (kept for history). The live roadmap in
 
 | Item | Status | Next step |
 |---|---|---|
-| **29** AI Expert Mechanic | ready_for_review · high | **Built and live-tested 10/24–25:** 1a mechanic chat (save cards, spec trust, AI usage page); 1b guides + check-off mode + Guides menu (plan in `docs/planning/item-29-phase-1b.md`); voice mode (listening = OpenAI gpt-transcribe + vocabulary, 100% in noise; speaking = Google Chirp 3 HD); guide player (play / pause / skip / sections); voices by country and gender; spoken units + per-accent pronunciation dictionary. **Joe's testing complete 10/25**; noise recordings deleted. **Part C built and live-tested 10/25:** manuals via the Files API (`ai_files`, 90-day copies), ~300K-token (~200-page) limit per document, 1-hour prompt cache, Continue button. Next: Joe re-tests Part C and approves. Second persona moved to 29.1. Tip: turn on auto-reload credit in the Anthropic Console (credit ran out 10/25 and took the mechanic and document reader down) |
 | **29.1** AI Development Advisor (split from 29, 10/25) | not_implemented · high | Admin Data health page (SQL checks find problems; AI explains and proposes fix cards) + `/fleet-audit` Claude Code skill (fix scripts for Joe's review, roadmap nominations). First settle which checks come first and whether fix cards wait for item 34 |
 | 10 Admin interface — enum half | partial · medium | Read path exists (`enum_values`, `EDITABLE_ENUMS`). Needs admin write RPC (`ALTER TYPE … ADD/RENAME VALUE`) and the "can't drop an enum value" decision (lookup table vs hidden list) |
 | 2 Vehicle profile photo | new · low | Fill-in work |
@@ -35,7 +36,6 @@ Replaces `roadmap-task-clusters-0920.md` (kept for history). The live roadmap in
 | App-wide page widths | — | Follow-up from 31: wider list/table pages (Pending Work, Changes, Roadmap), forms stay narrow |
 | Cleanup (from 32) | — | Later: drop the compatibility trigger + old `source*` columns once nothing reads them (do on item 34's local copy first) |
 | 9.6 Link documents to visits, parts, specs, modifications, registrations | new · medium | From Joe's 9.2 feedback (10/12). Also: link a manual to the modification it covers (Sniper manual → R2's Sniper EFI), noted from 9.7 |
-| 9.7 Reference library | ready_for_review · medium | **Built and live-tested 10/25:** Documents tab on each vehicle (manuals & references, then records), filters on the Documents page, manuals that also cover other vehicles or are General (all vehicles), shown to the mechanic. Table `document_vehicles` |
 | 33 Major dependency upgrades (React Router 7, Tailwind 4, Vite 8, vite-plugin-pwa 2) | new · medium | Remaining npm-audit work; React Router first (runtime). See Housekeeping |
 | **34** Local Supabase dev environment in Docker (+ learning path) | new · medium | Not needed for 29's phases 1a/1b/2 (AI saves only to add-only knowledge tables; pending work goes through the normal form). Needed before any in-chat operational actions. Joe installs Docker Desktop + WSL2; then baseline (live has no migration history, and migration file versions collide — fix before any `db push`), seed data, local/live switching, local function testing, written workflow + tutorial |
 
@@ -77,3 +77,4 @@ Design guardrails already agreed in principle: Claude calls only from Edge Funct
   - **React Router 6 → 7 — runtime code that reaches phones; do first.** Low practical risk here (internal links only, no SSR), but it's the only remaining fix in shipped code.
   - Tailwind 3 → 4, Vite 5 → 8, vite-plugin-pwa → 2 — dev/build tooling only; Tailwind 4 changes the config format.
 - Optional: longer Supabase Auth session for the dev copy (Claude often finds it signed out).
+- Anthropic Console: consider auto-reload for prepaid credit. It ran out on 10/25 and took the mechanic and the document reader down until Joe added credit.
