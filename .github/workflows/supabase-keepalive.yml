@@ -1,0 +1,31 @@
+# Keeps the free-plan Supabase project from auto-pausing (it pauses after ~7 days
+# with no database activity). Runs a tiny read query every 3 days.
+# If Supabase is down or paused, the run fails and GitHub emails the repo owner.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 14 */3 * *" # every 3 days at 14:17 UTC
+  workflow_dispatch: {} # allows a manual "Run workflow" from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query the database through the REST API
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Repository secret SUPABASE_ANON_KEY is not set"; exit 1
+          fi
+          code=$(curl -sS -o body.txt -w '%{http_code}' --max-time 60 --retry 3 --retry-delay 20 \
+            "https://oiilzshevfazacxfrlft.supabase.co/rest/v1/vehicles?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY") || code=000
+          echo "HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase did not answer (HTTP $code) - check whether the project is paused"
+            head -c 500 body.txt 2>/dev/null; exit 1
+          fi
